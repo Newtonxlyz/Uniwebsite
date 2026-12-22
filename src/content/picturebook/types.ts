@@ -9,6 +9,7 @@ export interface Character {
   key_features: string;
   description: string;
   personality: string;
+  quote?: string;
   color: string;
   emoji: string;
   storyCount: number;

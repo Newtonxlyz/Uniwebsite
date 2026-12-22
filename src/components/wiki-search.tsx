@@ -44,7 +44,7 @@ export function WikiSearch({ pages }: { pages: SearchablePage[] }) {
         <div className="absolute top-full left-0 right-0 mt-2 glass-card p-2 z-10 max-h-80 overflow-y-auto">
           {results.length === 0 ? (
             <div className="text-center py-6 text-sm text-gray-500">
-              没有找到匹配 "{query}" 的内容
+              没有找到匹配 “{query}” 的内容
             </div>
           ) : (
             <div className="space-y-1">

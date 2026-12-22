@@ -28,6 +28,7 @@ interface Story {
   cover: string | null;
   videoUrl: string | null;
   tags: string[];
+  createdAt: string;
   status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
   pages: Page[];
   characters: { charId: string; name: string }[];
@@ -71,7 +72,7 @@ export default function PicturebookEditPage() {
     load();
   }, [id]);
 
-  const load = async () => {
+  async function load() {
     setLoading(true);
     const r = await fetch(`/api/admin/picturebook/${id}`);
     if (r.ok) {
@@ -94,7 +95,7 @@ export default function PicturebookEditPage() {
       setError(j.error || "加载失败");
     }
     setLoading(false);
-  };
+  }
 
   const save = async () => {
     setSaving(true);
@@ -180,6 +181,13 @@ export default function PicturebookEditPage() {
     if (!confirm("删除这一页？")) return;
     await fetch(`/api/admin/picturebook/${id}/upload-page?pageId=${pageId}`, { method: "DELETE" });
     load();
+  };
+
+  const addTag = () => {
+    const tag = tagInput.trim();
+    if (!tag) return;
+    setTags((current) => current.includes(tag) ? current : [...current, tag]);
+    setTagInput("");
   };
 
   if (loading) {

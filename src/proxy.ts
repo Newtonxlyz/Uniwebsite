@@ -1,4 +1,4 @@
-// lvyz.org 全站统一认证中间件 (Next.js 15 middleware convention)
+// lvyz.org 全站统一认证 Proxy（Next.js 16 Node.js runtime）
 // 自动拦截需要登录的路由
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
@@ -12,7 +12,7 @@ const PROTECTED_PATHS = [
 // 知识库白名单保护（仅白名单邮箱可访问）
 const WIKI_PATH = "/knowledge-base";
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // 受保护的路由：未登录跳转到登录页

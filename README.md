@@ -1,6 +1,6 @@
 # LvyzWeb Platform
 
-> 吕元卓个人平台 · **lvyz.org** · Next.js 15.5 + Better Auth + Prisma + R2
+> 吕元卓个人平台 · **lvyz.org** · Next.js 16.5 + Better Auth + Prisma + R2
 > 文档：[部署手册 v3.2](./部署手册-v3.2-平台重构版.md) · [AGENTS.md](./AGENTS.md)（项目入口，给 AI agent 看）
 
 ## 项目目标
@@ -21,7 +21,7 @@
 
 ## 技术栈
 
-- **Next.js 15.5.19** (App Router + RSC)
+- **Next.js 16.5.3** (App Router + RSC + Proxy，开发/构建使用 Webpack)
 - **TypeScript 5.9** + **React 19.2**
 - **Tailwind CSS 4**
 - **Better Auth 1.1** (邮箱+密码，可扩 OAuth)
@@ -97,7 +97,7 @@ platform/
 │   │   └── api/                  # auth / blog / admin / crashai / media / posts
 │   ├── components/               # nav-bar / learn-floating-nav / markdown 等
 │   ├── lib/                      # auth / db / posts / storage / embeds / server-data
-│   └── middleware.ts             # 路由保护
+│   └── proxy.ts                  # Next.js 16 路由保护（Node.js runtime）
 ├── _archive/                     # 一次性产物归档（Vercel 抓包 dump、旧脚本，无引用）
 ├── 部署手册-v3.2-平台重构版.md
 ├── package.json
@@ -109,9 +109,10 @@ platform/
 ## 关键脚本
 
 ```bash
-npm run dev            # 开发服务器（http://localhost:3000）
-npm run build          # 生产构建（prisma generate + next build）
-npm run typecheck      # TypeScript 检查
+npm run dev            # 开发服务器（Webpack，http://localhost:3000）
+npm run build          # 质量门禁 + Prisma 生成 + Webpack 生产构建
+npm run typecheck      # TypeScript 检查（零错误）
+npm run lint           # ESLint 源码检查（零 error，存量 warning 单独治理）
 npm run db:generate    # Prisma Client 生成
 npm run db:push        # 同步 schema（开发用）
 npm run db:migrate     # 数据库迁移（生产用）

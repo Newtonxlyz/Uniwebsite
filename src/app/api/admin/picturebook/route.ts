@@ -79,7 +79,7 @@ export async function POST(req: Request) {
   }
 
   // 生成唯一 slug
-  let baseSlug = slugify(title) || `story-${Date.now()}`;
+  const baseSlug = slugify(title) || `story-${Date.now()}`;
   let slug = baseSlug;
   let n = 1;
   while (await prisma.picturebookStory.findUnique({ where: { slug } })) {

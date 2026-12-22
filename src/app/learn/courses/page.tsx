@@ -10,6 +10,7 @@ import Link from "next/link";
 import { Geist_Mono } from "next/font/google";
 import { ArrowLeft, BookOpen, GraduationCap, Brain, FileText, BarChart3, Atom, Cpu, ArrowUpRight } from "lucide-react";
 import { CourseProgressHub } from "@/components/course-progress-hub";
+import type { Course } from "@/components/course-progress-hub";
 
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono" });
 
@@ -18,7 +19,7 @@ export const metadata = {
   description: "AI + 汽车安全 系统课程 · 学会并能讲解 · 课程地图 · 闪卡 · 章节测验 · 错题本 · 学习报告",
 };
 
-const COURSES = [
+const COURSES: Course[] = [
   {
     slug: "pinn-crash",
     title: "AI+DOE+PINN 仿真降阶",
@@ -95,7 +96,7 @@ export default function CoursesHubPage() {
               </div>
               <p className="mt-1 text-sm text-gray-400">
                 汽车安全 + AI 系统课程 · 围绕
-                <span className="text-violet-400 font-medium">"学会并能讲解"</span>
+                <span className="text-violet-400 font-medium">“学会并能讲解”</span>
                 的 5 步闭环
               </p>
             </div>
@@ -206,7 +207,7 @@ export default function CoursesHubPage() {
         <section className="mb-12">
           <h2 className="text-lg font-semibold text-white mb-5 flex items-center gap-2">
             <BookOpen className="h-5 w-5 text-orange-400" />
-            "学会并能讲解" 5 步闭环
+            “学会并能讲解” 5 步闭环
           </h2>
           <div className="glass-card p-6">
             <div className="grid gap-5 sm:grid-cols-5">

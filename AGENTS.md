@@ -10,7 +10,7 @@
 **lvyz.org** — 个人主站 + 课程子系统,核心是「**车辆安全 × AI 应用工程师**」的个人品牌站 + 在线学习平台。
 
 - **域名**:lvyz.org(部署在 Vercel,GitHub repo `Newtonxlyz/Uniwebsite`)
-- **当前 Next.js 版本**:15.5.19(不是 13 — package.json 里写错了,实际情况见下)
+- **当前 Next.js 版本**:16.5.3(App Router + Proxy,开发/构建固定使用 Webpack)
 - **数据库**:Prisma + SQLite(开发)/ PostgreSQL(生产,Vercel env 接)
 - **认证**:Better Auth(替代老的 NextAuth)
 - **课程子系统**:**完全静态 + localStorage**,与 Next.js 应用解耦,可直接双击 `file://` 打开
@@ -49,7 +49,7 @@
 
 | 层 | 技术 | 版本 |
 |---|------|------|
-| 框架 | Next.js | 15.5.19 |
+| 框架 | Next.js | 16.5.3 |
 | UI | React + Tailwind | React 19.2.7 / Tailwind 4.3 |
 | 数据库 | Prisma + PostgreSQL/SQLite | prisma 6.1 |
 | 认证 | Better Auth | 1.1 |
@@ -330,7 +330,13 @@ Write-Host "STATE: $($d.state) | UID: $($d.uid)"
 - 章节正文 quiz-section:**只用 single/tf**(filter 掉了 multi)
 - 模板代码见 `scripts/build-course.py` 的 `renderOptions` 函数 ~L227 起
 
-### 8.5 浏览器缓存
+### 8.5 Next.js 16 构建与质量门禁
+- 框架为 Next.js 16.5.3,`src/proxy.ts` 替代旧 `middleware.ts`,使用 Node.js runtime。
+- 当前 Kimi 内嵌 Node/Electron 环境无法拉起 Turbopack pooled process,开发和生产构建显式使用 `--webpack`,不要在未验证环境前移除。
+- `npm run build` 依次执行 `typecheck → lint → prisma generate → next build --webpack`;不得恢复 `ignoreBuildErrors`。
+- Next.js 16 不在 build 中自动运行 ESLint,因此 lint 已显式纳入 build。存量 `any` 和外部存储 Effect 同步保留 warning,新增代码不得继续扩大。
+
+### 8.6 浏览器缓存
 用户经常报告"线上没改",**99% 是缓存**:
 - `Ctrl+Shift+R`(Windows/Linux)/ `Cmd+Shift+R`(Mac) 强制刷新
 - 或 Vercel edge cache miss,加 `?cb=<timestamp>` cache-bust query

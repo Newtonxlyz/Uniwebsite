@@ -5,16 +5,20 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Flame, Clock, Layers, Brain, ArrowRight, Atom, Cpu } from "lucide-react";
+import { Flame, Clock, Layers, Brain, ArrowRight, Atom, Cpu, GraduationCap } from "lucide-react";
 
-type Course = {
+export type Course = {
   slug: string;
   title: string;
+  subtitle: string;
   chapters: number;
   flashcards: number;
+  duration: string;
+  level: string;
+  tags: string[];
   color: string;
   accent: string;
-  iconName: "atom" | "cpu";
+  iconName: "atom" | "cpu" | "graduation";
 };
 
 type Progress = {
@@ -74,7 +78,7 @@ export function CourseProgressHub({ courses }: { courses: Course[] }) {
       </h2>
       <div className="grid gap-4 sm:grid-cols-2">
         {courses.map((c) => {
-          const Icon = c.iconName === "atom" ? Atom : Cpu;
+          const Icon = c.iconName === "atom" ? Atom : c.iconName === "cpu" ? Cpu : GraduationCap;
           const p = progressMap[c.slug];
           const completedPct = p ? Math.round((p.completedChapters / c.chapters) * 100) : 0;
           const flashPct = p && p.totalFlashcards

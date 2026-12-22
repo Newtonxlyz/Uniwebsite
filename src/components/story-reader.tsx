@@ -34,6 +34,7 @@ export default function StoryReader({ title, pages }: StoryReaderProps) {
   const synthRef = useRef<SpeechSynthesis | null>(null);
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
   const autoNextTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const speakPageRef = useRef<(pageIndex: number) => void>(() => undefined);
 
   const page = contentPages[currentPage];
   const total = contentPages.length;
@@ -117,7 +118,7 @@ export default function StoryReader({ title, pages }: StoryReaderProps) {
         autoNextTimerRef.current = setTimeout(() => {
           setCurrentPage(pageIndex + 1);
           // Auto-start next page narration
-          setTimeout(() => speakPage(pageIndex + 1), 300);
+          setTimeout(() => speakPageRef.current(pageIndex + 1), 300);
         }, AUTO_NEXT_DELAY);
       }
     };
@@ -140,6 +141,10 @@ export default function StoryReader({ title, pages }: StoryReaderProps) {
     utteranceRef.current = utterance;
     synthRef.current.speak(utterance);
   }, [ttsEnabled, contentPages, total, findChineseVoice]);
+
+  useEffect(() => {
+    speakPageRef.current = speakPage;
+  }, [speakPage]);
 
   const toggleTTS = useCallback(() => {
     const newVal = !ttsEnabled;

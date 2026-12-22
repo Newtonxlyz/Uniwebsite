@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo, useRef } from "react";
+import { use, useState, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import { ArrowLeft, RotateCcw, CheckCircle2, XCircle, Sparkles, Heart, Star } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -356,11 +356,16 @@ function StoryChainGame() {
     "小主人公会怎么做？",
     "故事会怎么结束？",
   ];
-  const [starter] = useState(STARTERS[Math.floor(Math.random() * STARTERS.length)]);
-  const [lines, setLines] = useState<string[]>([starter]);
+  const [lines, setLines] = useState<string[]>([STARTERS[0]]);
   const [input, setInput] = useState("");
-  const [prompt] = useState(PROMPTS[Math.floor(Math.random() * PROMPTS.length)]);
+  const [prompt, setPrompt] = useState(PROMPTS[0]);
   const [finished, setFinished] = useState(false);
+
+  // 服务端和客户端首次渲染保持一致，挂载后再随机选题，避免 hydration 文本不一致。
+  useEffect(() => {
+    setLines([STARTERS[Math.floor(Math.random() * STARTERS.length)]]);
+    setPrompt(PROMPTS[Math.floor(Math.random() * PROMPTS.length)]);
+  }, []);
 
   const add = () => {
     if (!input.trim()) return;
@@ -496,7 +501,7 @@ function TrainAIGame() {
           <Trophy className="h-12 w-12 text-yellow-500 mx-auto mb-2" />
           <p className="text-2xl font-bold mb-2">AI 已毕业！</p>
           <p className="text-gray-500">训练 {ANIMALS.length} 只动物 · 准确率 {accuracy}%</p>
-          <p className="text-xs text-gray-400 mt-2">你刚刚"训练"了一个 AI 模型 🎉</p>
+          <p className="text-xs text-gray-400 mt-2">你刚刚“训练”了一个 AI 模型 🎉</p>
         </div>
       )}
     </div>
@@ -510,8 +515,9 @@ const Trophy = ({ className }: { className?: string }) => (
   </svg>
 );
 
-export default function GamePage({ params }: { params: { slug: string } }) {
-  const meta = GAME_META[params.slug];
+export default function GamePage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = use(params);
+  const meta = GAME_META[slug];
   if (!meta) {
     return (
       <div className="min-h-screen pt-28 px-6 text-center">
@@ -532,12 +538,12 @@ export default function GamePage({ params }: { params: { slug: string } }) {
           <h1 className="text-3xl font-bold" style={{ color: meta.color }}>{meta.name}</h1>
         </div>
         <div className="bg-white/80 backdrop-blur rounded-3xl p-6 shadow-xl">
-          {params.slug === "find-ai" && <FindAIGame />}
-          {params.slug === "fruit-sort" && <FruitSortGame />}
-          {params.slug === "ai-vs-human" && <AIvsHumanGame />}
-          {params.slug === "magic-command" && <MagicCommandGame />}
-          {params.slug === "story-chain" && <StoryChainGame />}
-          {params.slug === "train-ai" && <TrainAIGame />}
+          {slug === "find-ai" && <FindAIGame />}
+          {slug === "fruit-sort" && <FruitSortGame />}
+          {slug === "ai-vs-human" && <AIvsHumanGame />}
+          {slug === "magic-command" && <MagicCommandGame />}
+          {slug === "story-chain" && <StoryChainGame />}
+          {slug === "train-ai" && <TrainAIGame />}
         </div>
       </div>
     </div>

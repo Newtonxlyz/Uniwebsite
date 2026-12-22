@@ -68,7 +68,7 @@ export async function POST(req: Request) {
   }
 
   // 唯一 slug
-  let baseSlug = baseSlugify(title) || `post-${Date.now()}`;
+  const baseSlug = baseSlugify(title) || `post-${Date.now()}`;
   let slug = baseSlug;
   let n = 1;
   while (await prisma.post.findUnique({ where: { slug } })) {

@@ -2,7 +2,6 @@ import Link from "next/link";
 import { ArrowLeft, BookOpen, Star, Quote, MapPin, Heart } from "lucide-react";
 import { notFound } from "next/navigation";
 import { characters, series } from "@/content/picturebook";
-import type { Character } from "@/content/picturebook/types";
 
 const R2 = "https://media.lvyz.org/picturebook-source";
 
@@ -186,7 +185,7 @@ export default async function CharacterDetailPage({ params }: { params: Promise<
                 color: INK,
               }}
             >
-              "{char.quote}"
+              “{char.quote}”
             </blockquote>
             <p className="text-xs mt-2" style={{ color: "#7A6F65" }}>
               —— {char.name}

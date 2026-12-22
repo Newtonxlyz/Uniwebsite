@@ -53,7 +53,8 @@ function sm2(
   review: CardReview,
   quality: number // 0=Again, 1=Hard, 2=Good, 3=Easy
 ): CardReview {
-  let { easeFactor, interval, repetitions, totalReviews, correctReviews } = review;
+  const { interval, repetitions } = review;
+  let { easeFactor, totalReviews, correctReviews } = review;
   totalReviews += 1;
   if (quality >= 2) correctReviews += 1;
 
@@ -197,7 +198,7 @@ export default function CardsPage() {
     loadData();
   }, []);
 
-  const buildQueue = (allCards: any[], savedReviews: Record<string, CardReview>, todayNewIds: string[], todayReviewIds: string[]) => {
+  function buildQueue(allCards: any[], savedReviews: Record<string, CardReview>, todayNewIds: string[], todayReviewIds: string[]) {
     const now = new Date();
 
     // 优先级 1: 逾期复习卡
@@ -226,7 +227,7 @@ export default function CardsPage() {
 
     setQueue(q);
     if (q.length === 0) setFinished(true);
-  };
+  }
 
   const handleAnswer = (quality: number) => {
     if (!queue[currentIndex]) return;

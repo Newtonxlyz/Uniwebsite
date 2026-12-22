@@ -5,6 +5,7 @@ import path from "path";
 export interface StoryText {
   page: number;
   body: string;
+  image?: string;
 }
 
 export interface StoryEntry {
@@ -58,7 +59,7 @@ export async function getAllStories(): Promise<StoryEntry[]> {
         // 主 stories.json 已有同 id：用 extra 覆盖 text/image/image_dir
         mergedMain[idx] = mergeExtra(data, mergedMain[idx]);
       } else {
-        extras.push(loadExtraStory(data));
+        extras.push(mergeExtra(data));
       }
     } catch {
       // 文件不存在则跳过
@@ -69,23 +70,48 @@ export async function getAllStories(): Promise<StoryEntry[]> {
   return cachedStories;
 }
 
-// 用 extra JSON 覆盖主 stories.json 同 id 的记录（填充真实 text/image）
-function mergeExtra(extra: any, mainStory: StoryEntry): StoryEntry {
-  const pages = (extra.pages || []).filter((p: any) => p.page_number > 0);
+interface ExtraStoryPage {
+  page_number: number;
+  text?: string;
+  image?: string;
+}
+
+interface ExtraStory {
+  id: string;
+  title: string;
+  series_id: string;
+  age_range: string;
+  reading_time: number;
+  description: string;
+  pages: ExtraStoryPage[];
+  characters?: string[];
+  tags?: string[];
+}
+
+// 用单文件故事覆盖主记录；主记录不存在时也保留完整的独立故事。
+function mergeExtra(extra: ExtraStory, mainStory?: StoryEntry): StoryEntry {
+  const pages = extra.pages.filter((page) => page.page_number > 0);
   return {
-    ...mainStory,
-    title: extra.title || mainStory.title,
-    desc: extra.description || mainStory.desc,
-    age: extra.age_range || mainStory.age,
-    time: extra.reading_time || mainStory.time,
-    chars: mainStory.chars?.length ? mainStory.chars : Object.keys({ 雷迪嘎嘎: 1, 噶巴巴: 1, 噶丫丫: 1 }),
-    text: pages.map((p: any) => ({
-      page: p.page_number,
-      body: stripMarkdown(p.text || ""),
-      image: p.image,
-    })) as any,
-    illustrated: pages.some((p: any) => p.image && p.image.length > 0),
-    image_dir: `stories/${extra.id}`, // 强制 stories/ 前缀对齐 R2
+    id: extra.id,
+    title: extra.title,
+    emoji: mainStory?.emoji ?? "📚",
+    series: mainStory?.series ?? "儿童情感引导系列",
+    series_category: extra.series_id,
+    desc: extra.description,
+    pages: pages.length,
+    age: extra.age_range,
+    time: extra.reading_time,
+    status: mainStory?.status ?? "已上线",
+    chars: mainStory?.chars?.length ? mainStory.chars : extra.characters ?? [],
+    tags: mainStory?.tags ?? extra.tags ?? [],
+    text: pages.map((page) => ({
+      page: page.page_number,
+      body: stripMarkdown(page.text ?? ""),
+      image: page.image,
+    })),
+    illustrated: pages.some((page) => Boolean(page.image)),
+    image_dir: `stories/${extra.id}`,
+    source: mainStory?.source ?? `src/content/picturebook/story-${extra.id}.json`,
   };
 }
 

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ChevronLeft, ChevronRight, BookOpen, Star, Clock, Users, Heart, Tag, Volume2, Headphones, Type, Globe } from "lucide-react";
 import { characters } from "@/content/picturebook";
 import { getStoryById } from "@/content/picturebook/story-data";
+import type { StoryEntry } from "@/content/picturebook/story-data";
 import StoryReader from "@/components/story-reader";
 import TextOnlyReader from "@/components/text-only-reader";
 
@@ -11,9 +12,9 @@ export const dynamic = "force-dynamic";
 // R2 CDN 基础 URL
 const R2_PUBLIC_URL = process.env.R2_PUBLIC_URL || "https://media.lvyz.org";
 
-function getReaderPages(story: any) {
+function getReaderPages(story: StoryEntry) {
   if (!story.image_dir) return [];
-  const textArr = story.text || [];
+  const textArr = story.text ?? [];
   const totalPages = story.pages || textArr.length || 1;
 
   // 规范化图片 URL：相对路径补 R2 域名，绝对路径直接用
@@ -25,12 +26,12 @@ function getReaderPages(story: any) {
   };
 
   if (textArr.length > 0) {
-    return textArr.map((t: any, i: number) => {
+    return textArr.map((t, i) => {
       const idx = i + 1;
       return {
         page_number: t.page,
         text: t.body,
-        image: normalize((t as any).image, idx),
+        image: normalize(t.image, idx),
       };
     });
   }
@@ -76,7 +77,7 @@ export default async function StoryDetailPage({ params }: { params: Params }) {
       const ch = characters.find((x) => x.name === name);
       return ch ? { name, slug: ch.id } : null;
     })
-    .filter((c: any) => c);
+    .filter((c): c is { name: string; slug: string } => c !== null);
 
   return (
     <div className="min-h-screen pt-28" style={{ background: PAPER }}>
@@ -145,9 +146,9 @@ export default async function StoryDetailPage({ params }: { params: Params }) {
                   <div className="flex items-start gap-2">
                     <Users className="h-4 w-4 mt-1 flex-shrink-0" style={{ color: seriesColor }} />
                     <div className="flex flex-wrap gap-2">
-                      {storyChars.map((c: any) => (
+                      {storyChars.map((c) => (
                         <Link
-                          key={c.id}
+                          key={c.slug}
                           href={`/picturebook/characters/${c.slug}`}
                           className="text-sm px-3 py-1 rounded-full text-white font-medium hover:scale-105 transition-transform"
                           style={{ background: seriesColor }}
@@ -198,7 +199,7 @@ export default async function StoryDetailPage({ params }: { params: Params }) {
             >
               <span>📖</span> 故事文本
             </h2>
-            <TextOnlyReader title={story.title} pages={story.text} />
+            <TextOnlyReader title={story.title} pages={story.text ?? []} />
           </div>
         ) : (
           <div className="bg-white rounded-3xl p-12 text-center shadow-md mb-8">
