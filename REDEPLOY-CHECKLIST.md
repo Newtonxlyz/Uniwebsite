@@ -120,18 +120,19 @@ Vercel Dashboard → 项目 → **Settings** → **Environment Variables**
 | Name | Value |
 |---|---|
 | `NEXT_PUBLIC_APP_URL` | `https://lvyz.org` |
-| `DATABASE_URL` | `postgres://你的完整新URL` |
-| `BETTER_AUTH_SECRET` | `跑 openssl rand -hex 32 拿到 64 字符` |
+| `DATABASE_URL` | `<rotate 后的完整 Prisma Postgres URL>` |
+| `BETTER_AUTH_SECRET` | `<openssl rand -hex 32 生成的 64 字符>` |
 | `BETTER_AUTH_URL` | `https://lvyz.org` |
-| `R2_ACCOUNT_ID` | `40db864c1bacef0f143a3f860112ba40` |
-| `R2_ACCESS_KEY_ID` | `0856288b6ac06eb609f5467e85cb987d` |
-| `R2_SECRET_ACCESS_KEY` | `9a9ea829c1cefc1d0764e4305f54b5a7b27f1d5fa68828a02a94fe9a673678b9` |
+| `R2_ACCOUNT_ID` | `<从 Cloudflare R2 控制台读取>` |
+| `R2_ACCESS_KEY_ID` | `<从密码管理器读取>` |
+| `R2_SECRET_ACCESS_KEY` | `<从密码管理器读取>` |
 | `R2_BUCKET_NAME` | `lvyzorg` |
 | `R2_PUBLIC_URL` | `https://media.lvyz.org` |
 
 **关键**：
-- ⚠️ `DATABASE_URL` 用 **rotate 后的新 URL**（不是之前 `sk_JUbzmesrunCK5ExtNZeG6` 那个）
+- ⚠️ `DATABASE_URL` 必须使用 **rotate 后的新 URL**；Prisma Postgres 在 Serverless 环境启用 `pool=true`
 - ⚠️ `BETTER_AUTH_SECRET` 必须**重新生成**（dev 的别用）
+- ⚠️ 密钥不得写入文档或 Git；曾写入历史提交的凭据必须视为已泄露并 rotate
 - ⚠️ 每个变量加完**点 Save**
 
 ---

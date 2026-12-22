@@ -1,6 +1,12 @@
+import { dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 import type { NextConfig } from "next";
 
+const projectRoot = dirname(fileURLToPath(import.meta.url));
+
 const nextConfig: NextConfig = {
+  // 避免上层目录的 lockfile 干扰 Serverless 文件追踪
+  outputFileTracingRoot: projectRoot,
   // 允许 next/image 加载 R2 图片（含 SVG）
   images: {
     remotePatterns: [

@@ -2,7 +2,7 @@
     "name": "lvyz-platform",
     "version": "0.2.0",
     "private": true,
-    "description": "lvyz.org monorepo · Next.js 16 + Better Auth + Prisma + R2",
+    "description": "lvyz.org monorepo · Next.js 15 + Better Auth + Prisma + R2",
     "scripts": {
         "dev": "next dev",
         "build": "prisma generate && next build",
